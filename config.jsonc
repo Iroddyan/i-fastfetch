@@ -1,0 +1,265 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " ➜ ",
+    "key": {
+      "width": 14
+    }
+  },
+  "modules": [
+    "title",
+    { "type": "separator", "string": "═" },
+
+    // --- SYSTEM ---
+    { "type": "custom", "format": "\u001b[1mSYSTEM\u001b[0m" },
+    { "type": "os",           "key": "OS" },
+    { "type": "kernel",       "key": "Kernel" },
+    { "type": "architecture", "key": "Arch    " },
+    { "type": "users",        "key": "Users   " },
+    { "type": "processes",    "key": "Procs   " },
+    { "type": "uptime",       "key": "Uptime" },
+    { "type": "packages",     "key": "Pkgs" },
+    { "type": "shell",        "key": "Shell" },
+    { "type": "terminal",     "key": "Terminal" },
+    { "type": "locale",       "key": "Locale" },
+    { "type": "sound",        "key": "Audio" },
+    "break",
+
+    // --- SECURITY ---
+    { "type": "custom", "format": "\u001b[1mSECURITY\u001b[0m" },
+    { "type": "command", "text": "ufw status 2>/dev/null | head -1 || echo 'inactive'", "key": "Firewall" },
+    { "type": "command", "text": "aa-status 2>/dev/null | head -1 || echo 'disabled'", "key": "AppArmor" },
+    { "type": "command", "text": "mokutil --sb-state 2>/dev/null || echo 'disabled'", "key": "SecureBoot" },
+    { "type": "command", "text": "systemd-analyze 2>/dev/null | head -n 1", "key": "Boot Time" },
+    { "type": "users",   "key": "User Session" },
+    {
+      "type": "command",
+      "text": "cat /sys/kernel/security/lockdown 2>/dev/null || echo Lockdown: unavailable",
+      "key": "Lockdown"
+    },
+    "break",
+
+    // --- POWER ---
+    { "type": "custom", "format": "\u001b[1mPOWER\u001b[0m" },
+    {
+      "type": "command",
+      "text": "cat /sys/class/power_supply/AC*/online 2>/dev/null | head -1 || echo N/A",
+      "key": "AC      "
+    },
+    {
+      "type": "command",
+      "text": "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -1 || echo N/A",
+      "key": "Capacity"
+    },
+    {
+      "type": "command",
+      "text": "cat /sys/class/power_supply/BAT*/voltage_now 2>/dev/null | head -1 | awk '{printf \"%.2f V\", $1/1000000}' || echo N/A",
+      "key": "Voltage "
+    },
+    {
+      "type": "command",
+      "text": "cat /sys/class/power_supply/BAT*/current_now 2>/dev/null | head -1 | awk '{printf \"%.2f A\", $1/1000000}' || echo N/A",
+      "key": "Current "
+    },
+    {
+      "type": "command",
+      "text": "cat /sys/class/power_supply/BAT*/power_now 2>/dev/null | head -1 | awk '{printf \"%.2f W\", $1/1000000}' || echo N/A",
+      "key": "Power   "
+    },
+    "break",
+
+    // --- DESKTOP & GUI ---
+    { "type": "custom", "format": "\u001b[1mDESKTOP / GUI\u001b[0m" },
+    { "type": "de",           "key": "DE" },
+    { "type": "wm",           "key": "WM" },
+    { "type": "wmtheme",      "key": "WM Theme" },
+    { "type": "theme",        "key": "GTK Theme" },
+    { "type": "icons",        "key": "Icons" },
+    { "type": "font",         "key": "Font" },
+    {
+      "type": "command",
+      "text": "gsettings get org.gnome.desktop.interface font-name 2>/dev/null || echo 'font: unavailable'",
+      "key": "Font     "
+    },
+    {
+      "type": "command",
+      "text": "gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null || echo 'monospace: unavailable'",
+      "key": "Mono Font"
+    },
+    { "type": "cursor",       "key": "Cursor" },
+    { "type": "command", "text": "gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null || echo '24'", "key": "Cursor Size" },
+    "break",
+
+    // --- HARDWARE ---
+    { "type": "custom", "format": "\u001b[1mHARDWARE\u001b[0m" },
+    { "type": "host",           "key": "Host" },
+    { "type": "board",          "key": "Motherboard" },
+    { "type": "bios",           "key": "BIOS" },
+    { "type": "chassis",        "key": "Form Factor" },
+    { "type": "physicalmemory", "key": "RAM Sticks" },
+    "break",
+
+    // --- STORAGE ---
+    { "type": "custom", "format": "\u001b[1mSTORAGE\u001b[0m" },
+    {
+      "type": "command",
+      "text": "findmnt -no FSTYPE / 2>/dev/null || echo fs: unavailable",
+      "key": "Root FS "
+    }, 
+    { "type": "disk",         "key": "Root Disk", "folders": "/" },
+    { "type": "diskio",       "key": "Root I/O",  "namePrefix": "sda" },
+    { "type": "command", "text": "findmnt -no OPTIONS / 2>/dev/null || echo opts: unavailable", "key": "Mount Opts" },
+    { "type": "command", "text": "df -h / 2>/dev/null | awk 'NR==2{printf \"%s/%s (%s used)\", $3,$2,$5}'", "key": "Root Usage" },
+    { "type": "command", "text": "df -i / 2>/dev/null | awk 'NR==2{printf \"%s/%s (%s)\", $3, $2, $5}'", "key": "Inodes" },
+    {
+      "type": "command",
+      "text": "sudo -n smartctl -H /dev/sda 2>/dev/null | grep -E 'SMART overall-health|SMART Health Status' | sed 's/^[[:space:]]*//' || echo 'SMART: unavailable'",
+      "key": "SMART   "
+    },       
+    {
+      "type": "command",
+      "text": "lsblk -dn -o NAME,MODEL,SIZE,ROTA | head -5",
+      "key": "Drives  "
+    },    
+    "break",
+
+    // --- DISPLAY---
+    { "type": "custom", "format": "\u001b[1mDISPLAY\u001b[0m" },
+    { "type": "display",      "key": "Display", "compactType": "original" },
+    {
+      "type": "command",
+      "text": "gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null || echo N/A",
+      "key": "Scale   "
+    },  
+    "break",  
+
+    // --- GRAPHICS ---
+    { "type": "custom", "format": "\u001b[1mGRAPHICS\u001b[0m" },
+    { "type": "gpu",          "key": "GPU",     "format": "{2}" },
+    { "type": "vulkan",       "key": "Vulkan" },
+    { "type": "opengl",       "key": "OpenGL" },
+    {
+      "type": "command",
+      "text": "lspci -k 2>/dev/null | awk -F': ' '/Kernel driver in use:/{print $2; exit}' || echo N/A",
+      "key": "Driver  "
+    },
+      "break",
+
+    // --- CPU ---
+    { "type": "custom", "format": "\u001b[1mCPU\u001b[0m" },
+    { "type": "cpu",          "key": "CPU",     "temp": true },
+    { "type": "cpuusage",     "key": "CPU Load" },
+    { "type": "command", "text": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo N/A", "key": "Governor" },
+    { "type": "loadavg",      "key": "Load Avg" },
+    { "type": "processes",    "key": "Processes" },
+    {
+      "type": "command",
+      "text": "awk '{printf \"%.2f GHz\", $1/1000000}' /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null || echo N/A",
+      "key": "CPU Freq"
+    },
+    {
+      "type": "command",
+      "text": "lscpu | awk -F: '/^CPU family/{gsub(/^[ \\\t]+/,\"\",$2); print $2}'",
+      "key": "CPU Fam "
+    },
+    {
+      "type": "command",
+      "text": "lscpu | awk -F: '/^Model/{gsub(/^[ \\\t]+/,\"\",$2); print $2}'",
+      "key": "CPU Mod "
+    },
+    {
+      "type": "command",
+      "text": "lscpu | awk -F: '/^Stepping/{gsub(/^[ \\\t]+/,\"\",$2); print $2}'",
+      "key": "CPU Step"
+    },
+
+    "break",
+
+    // --- MEMORY (RAM) ---
+    { "type": "custom", "format": "\u001b[1mMEMORY (RAM)\u001b[0m" },
+    { "type": "memory",       "key": "RAM Usage" },
+    { "type": "swap",         "key": "Swap Usage" },
+    {
+      "type": "command",
+      "text": "zramctl 2>/dev/null | awk 'NR==2{print $1, $3, $4}' || echo None",
+      "key": "ZRAM    "
+    },
+
+    "break",
+    {
+      "type": "command",
+      "text": "lscpu | awk -F: '/^Stepping/{gsub(/^[ \\t]+/,\"\",$2); print $2}'",
+      "key": "CPU Step"
+    },
+    { "type": "memory",       "key": "RAM Usage" },
+    { "type": "swap",         "key": "Swap Usage" },
+    {
+      "type": "command",
+      "text": "zramctl 2>/dev/null | awk 'NR==2{print $1, $3, $4}' || echo None",
+      "key": "ZRAM    "
+    },
+
+    "break",
+
+    // --- CONNECTIVITY ---
+    { "type": "custom", "format": "\u001b[1mCONNECTIVITY\u001b[0m" },
+    { "type": "netio",        "key": "Traffic", "format": "{1} ({2})" },
+    { "type": "localip",      "key": "Local IP", "showMac": false },
+    { "type": "publicip",     "key": "Public IP" },
+    { "type": "wifi",         "key": "Wi-Fi" },
+    { "type": "dns",          "key": "DNS Server" },
+    {
+      "type": "command",
+      "text": "ip route 2>/dev/null | awk '/default/{print $5; exit}' || echo N/A",
+      "key": "Interface   "
+    },
+    "break",
+  
+    // --- SOFTWARE ---
+    { "type": "separator", "string": "═" },
+    { "type": "custom", "format": "\u001b[1mSOFTWARE\u001b[0m" },
+    {
+      "type": "command",
+      "text": "gnome-shell --version 2>/dev/null || echo N/A",
+      "key": "GNOME    "
+    },
+    {
+      "type": "command",
+      "text": "flatpak --version 2>/dev/null || echo N/A",
+      "key": "Flatpak  "
+    },
+    {
+      "type": "command",
+      "text": "snap --version 2>/dev/null | head -1 || echo N/A",
+      "key": "Snap     "
+    },
+    {
+      "type": "command",
+      "text": "systemctl --version 2>/dev/null | head -1 || echo N/A",
+      "key": "systemd  "
+    },
+    {
+      "type": "command",
+      "text": "pacman --version 2>/dev/null | head -1 || echo N/A",
+      "key": "Pacman   "
+    },
+    {
+      "type": "command",
+      "text": "apt --version 2>/dev/null | head -1 || echo N/A",
+      "key": "APT      "
+    },
+    {
+      "type": "command",
+      "text": "dnf --version 2>/dev/null | head -1 || echo N/A",
+      "key": "DNF      "
+    },
+    {
+      "type": "command",
+      "text": "zypper --version 2>/dev/null | head -1 || echo N/A",
+      "key": "Zypper   "
+    }
+  ]
+}
